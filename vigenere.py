@@ -13,7 +13,14 @@ def number_to_letter(n):
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     return alphabet[n%26]
 
-# Finds the best autocorrelation value
+# Removes all unwanted characters from a passage
+def clean_text(t):
+    unwanted = " -=+;:,.!?()[]\"\'<>/\\1234567890"
+    table = str.maketrans("", "", unwanted) # based function name
+    return t.translate(table).upper()
+
+
+# Finds the best autocorrelation value of passage C with English alphabet
 def autocorrelation(C):
     # Find frequency distribution
     C_freqs = np.zeros(26)
@@ -31,31 +38,29 @@ def autocorrelation(C):
             best_shift = i
     return (best, number_to_letter(-best_shift%26)) # return autocorrelation value and key
 
-# Receives a Vigenere ciphertext and decrypts it
+# Receives a Vigenere ciphertext and decrypts it. Less reliable but cool.
 def decrypt_vigenere(ciphertext):
     print("Autocorrelating...")
-    AMOUNT = 10 # number of key lengths to check
-    # to store calculated averages and keys
-    averages = np.zeros(AMOUNT)
-    keys = [""] * AMOUNT
+    AMOUNT = 7 # number of key lengths to check
+    averages = np.zeros(AMOUNT + 1) # stores calculated RMSE averages
+    keys = [""] * (AMOUNT+1) # stores keys
     ciphertext = ciphertext.upper()
 
-    for i in range(1, AMOUNT):
-        print("Key length", i, ": ", end="")
-        # Print raw autocorrelation values
+    # Find RMSE for each key length
+    for i in range(1, AMOUNT + 1):
+        # Find each possible shift autocorrelation value for the key length
         for j in range(i):
             auto = autocorrelation(ciphertext[j::i])
-            print("[", f"{auto[0]:0.4f}", end="] ")
             keys[i] += auto[1]
-        print("\nRMSE: ", end="")
+
+        # Find the average RSME of autocorrelations from expectation
         average = 0
-        # Print RMSE values
+        expectation = 0.0656 # Standard for 26 letter English
         for j in range(i):
-            rmse = (0.0656-autocorrelation(ciphertext[j::i])[0])**2
+            rmse = (expectation-autocorrelation(ciphertext[j::i])[0])**2
             average += rmse
-            print("[", f"{rmse:0.4f}", end="] ")
+        print(f"Key length {i} - Average RSME {average/i}")
         averages[i] = average / i
-        print()
 
     print("Complete")
     
@@ -72,7 +77,20 @@ def decrypt_vigenere(ciphertext):
     print("Complete")
     print(decrypted)
 
+# Recieves a Vigenere ciphertext and key and decrypts. Boring.
+def decrypt_vigenere_with_key(ciphertext, key):
+    index = 0
+    decrypted = ""
+    for c in ciphertext:
+        decrypted += number_to_letter(letter_to_number(c) - letter_to_number(key[index%len(key)]))
+        index += 1
+
+    print(f"Text decrypted with key {key}:\n{decrypted}")
+
 with open("text.txt", "r", encoding="utf-8") as file:
     content = file.read()
 
-decrypt_vigenere(content)
+
+#decrypt_vigenere_with_key(clean_text(content), "BALLS")
+
+decrypt_vigenere(clean_text(content))
