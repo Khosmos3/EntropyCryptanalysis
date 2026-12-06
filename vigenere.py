@@ -1,5 +1,6 @@
 import math
 import numpy as np
+import re
 
 english_freqs = np.array([0.0817, 0.0149, 0.0278, 0.0425, 0.1270, 0.0223, 0.0202, 0.0609, 0.0697, 0.0015, 0.0077, 0.0403, 0.0241, 0.0675, 0.0751, 0.0193, 0.0010, 0.0599, 0.0633, 0.0906, 0.0276, 0.0098, 0.0236, 0.0015, 0.0197, 0.0007])
 
@@ -14,11 +15,22 @@ def number_to_letter(n):
     return alphabet[n%26]
 
 # Removes all unwanted characters from a passage
-def clean_text(t):
-    unwanted = " -=+;:,.!?()[]\"\'<>/\\1234567890"
-    table = str.maketrans("", "", unwanted) # based function name
-    return t.translate(table).upper()
+def clean_text(text):
+    cleaned = ""
+    removed = []
+    for index, c in enumerate(text):
+        if re.fullmatch(r"[a-zA-Z]", c):
+            cleaned += c
+        else:
+            removed.append((index, c))
 
+    return cleaned, removed
+
+# Restores the punctuation, etc. from a passage of cleaned text
+def restore_text(clean, to_add):
+    for char in to_add:
+        clean = clean[:char[0]] + char[1] + clean[char[0]:]
+    return clean
 
 # Finds the best autocorrelation value of passage C with English alphabet
 def autocorrelation(C):
@@ -44,7 +56,8 @@ def decrypt_vigenere(ciphertext):
     AMOUNT = 7 # number of key lengths to check
     averages = np.zeros(AMOUNT + 1) # stores calculated RMSE averages
     keys = [""] * (AMOUNT+1) # stores keys
-    ciphertext = ciphertext.upper()
+    prepared = clean_text(ciphertext)
+    ciphertext = prepared[0].upper()
 
     # Find RMSE for each key length
     for i in range(1, AMOUNT + 1):
@@ -75,24 +88,23 @@ def decrypt_vigenere(ciphertext):
         decrypted += number_to_letter(letter_to_number(c) - letter_to_number(keys[best][index%best]))
         index += 1
     print("Complete")
-    print(decrypted)
+    print(restore_text(decrypted, prepared[1]))
 
 # Recieves a Vigenere ciphertext and key and decrypts. Boring.
 def decrypt_vigenere_with_key(ciphertext, key):
-    index = 0
     decrypted = ""
-    for c in ciphertext:
+    prepared = clean_text(ciphertext)
+    ciphertext = prepared[0]
+    for index, c in enumerate(ciphertext):
         decrypted += number_to_letter(letter_to_number(c) - letter_to_number(key[index%len(key)]))
-        index += 1
 
-    print(f"Text decrypted with key {key}:\n{decrypted}")
+    print(f"Text decrypted with key {key}:\n{restore_text(decrypted, prepared[1])}")
 
+# Recieves a plaintext and key and encrypts into Vigenere. Necessary.
 def encrypt_vigenere(plaintext, key):
-    index = 0
     encrypted = ""
-    for p in plaintext:
+    for index, p in enumerate(plaintext):
         encrypted += number_to_letter(letter_to_number(p) + letter_to_number(key[index%len(key)]))
-        index += 1
 
     print(f"Text encrypted with key {key}:\n{encrypted}")
  
@@ -100,9 +112,8 @@ def encrypt_vigenere(plaintext, key):
 with open("text.txt", "r", encoding="utf-8") as file:
     content = file.read()
 
+# decrypt_vigenere_with_key(content, "BALLS")
 
-decrypt_vigenere_with_key(clean_text(content), "BALLS")
+decrypt_vigenere(content)
 
-decrypt_vigenere(clean_text(content))
-
-encrypt_vigenere("HELLOTHISFUNCTIONWORKSYAY", "LOL")
+# encrypt_vigenere("HELLOTHISFUNCTIONWORKSYAY", "LOL")
