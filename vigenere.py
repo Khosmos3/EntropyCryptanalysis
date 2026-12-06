@@ -87,10 +87,22 @@ def decrypt_vigenere_with_key(ciphertext, key):
 
     print(f"Text decrypted with key {key}:\n{decrypted}")
 
+def encrypt_vigenere(plaintext, key):
+    index = 0
+    encrypted = ""
+    for p in plaintext:
+        encrypted += number_to_letter(letter_to_number(p) + letter_to_number(key[index%len(key)]))
+        index += 1
+
+    print(f"Text encrypted with key {key}:\n{encrypted}")
+ 
+
 with open("text.txt", "r", encoding="utf-8") as file:
     content = file.read()
 
 
-#decrypt_vigenere_with_key(clean_text(content), "BALLS")
+decrypt_vigenere_with_key(clean_text(content), "BALLS")
 
 decrypt_vigenere(clean_text(content))
+
+encrypt_vigenere("HELLOTHISFUNCTIONWORKSYAY", "LOL")
