@@ -1,4 +1,6 @@
 # hi jolin, i am making a fair bit of progress on my experiment.py. if you don't mind, please work on that one. -gary
+# ah i didnt see, thanks gary XD - jolin
+
 from message_generator import generate_message
 from vigenere_cipher import encrypt_vigenere
 
