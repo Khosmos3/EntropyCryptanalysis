@@ -30,7 +30,6 @@ def column_attack(ciphertext, m, S):
     total_keys = 1
     for i in range(m):
        total_keys *= len(keymap[i])
-    spurious = total_keys - 1
 
     # if there is only one key possible, returns the true key. Otherwise...
     if total_keys == 1:
@@ -39,8 +38,8 @@ def column_attack(ciphertext, m, S):
            key += chr(ord("a") + (26 - keymap[i][0]) % 26)
         return key
     else:
-        # returns spurious counts
-        return spurious
+        # returns candidate count
+        return total_keys
 
 print("hi")
 print(shift("tawwmupa", 14))
