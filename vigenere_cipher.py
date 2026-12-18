@@ -8,15 +8,17 @@ def letter_to_number(l):
 def number_to_letter(n):
     return ALPHABET[n % 26]
 
-# Encrypts: y_i = (x_i + k_((i-1) mod m + 1)) mod 26. Key repeats; a final
-# partial block just uses a prefix of the keyword (no padding). Returns the string.
+# Encrypts y_i = (x_i + k_((i-1) mod m + 1)) mod 26
+# Key repeats and a final partial block just uses a prefix of the keyword (no padding)
+# Returns the string
 def encrypt_vigenere(plaintext, key):
     encrypted = ""
     for index, p in enumerate(plaintext):
         encrypted += number_to_letter(letter_to_number(p) + letter_to_number(key[index % len(key)]))
     return encrypted
 
-# Decrypts by subtracting the same shifts mod 26. Returns the string.
+# Decrypts by subtracting the same shifts mod 26
+# Returns the string
 def decrypt_vigenere(ciphertext, key):
     decrypted = ""
     for index, c in enumerate(ciphertext):
