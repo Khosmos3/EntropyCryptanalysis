@@ -29,7 +29,7 @@ def column_attack(ciphertext, m, S):
 
     total_keys = 1
     for i in range(m):
-        if keymap is None:
+        if len(keymap) == 0:
 	        total_keys = 0
         else:
             total_keys *= len(keymap[i])

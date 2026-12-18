@@ -31,6 +31,7 @@ recorded_data = dict()
 # For each source, run 50 trials with m = 2 and 50 trials with m = 3
 for source in sources:
     for period in KEY_PERIODS:
+        print((source, period))
         recorded_data[(source, period, "column", "mean")] = []
         recorded_data[(source, period, "exhaustive", "mean")] = []
         recorded_data[(source, period, "column", "frac")] = []

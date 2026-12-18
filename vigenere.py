@@ -106,7 +106,7 @@ def encrypt_vigenere(plaintext, key):
     for index, p in enumerate(plaintext):
         encrypted += number_to_letter(letter_to_number(p) + letter_to_number(key[index%len(key)]))
 
-    print(f"Text encrypted with key {key}:\n{encrypted}")
+    # print(f"Text encrypted with key {key}:\n{encrypted}")
     return encrypted
  
 

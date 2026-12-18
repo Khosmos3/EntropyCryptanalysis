@@ -29,4 +29,8 @@ def exhaustive_attack(ciphertext, m, S):
             count += 1
             found = shifts  # only keep the last one, not all survivors
     key = "".join(number_to_letter(k) for k in found) if count == 1 else None
-    return count, key
+    # changed how this returns. sorry chang. didnt change much -gary
+    if count == 1:
+        return key
+    else:
+        return count
