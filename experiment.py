@@ -18,13 +18,10 @@ KEY_PERIODS = [2, 3]
 PREFIXES = [3, 6, 12, 24, 48, 96]
 
 # Set a master seed to make runs reproducible
-MASTER_SEED = 418
+MASTER_SEED = 418 # 418 because its our course code but it can be anything
 master = random.Random(MASTER_SEED)
 def new_seed():
-    return secrets.randbits(64)
-# if
-# MASTER_SEED is None else
-# master.getrandbits(64)
+    return secrets.randbits(64) # if MASTER_SEED is None else master.getrandbits(64)
 
 recorded_data = dict()
 raw_rows = []
