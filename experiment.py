@@ -21,6 +21,10 @@ recorded_data = dict()
 # For each source, run 50 trials with m = 2 and 50 trials with m = 3
 for source in sources:
     for period in KEY_PERIODS:
+        recorded_data[(source, period, "column", "mean")] = []
+        recorded_data[(source, period, "exhaustive", "mean")] = []
+        recorded_data[(source, period, "column", "frac")] = []
+        recorded_data[(source, period, "exhaustive", "frac")] = []
         for prefix_length in PREFIXES:
             ca_keys_total = 0
             ea_keys_total = 0
@@ -52,9 +56,11 @@ for source in sources:
             ea_keys_mean = ea_keys_total / TRIALS
             ca_recovery_frac = ca_unique_count / TRIALS
             ea_recovery_frac = ea_unique_count / TRIALS
-            recorded_data[(source, period, prefix_length, "column", "mean")] = ca_keys_mean
-            recorded_data[(source, period, prefix_length, "exhaustive", "mean")] = ea_keys_mean
-            recorded_data[(source, period, prefix_length, "column", "frac")] = ca_recovery_frac
-            recorded_data[(source, period, prefix_length, "exhaustive", "frac")] = ea_recovery_frac
+            recorded_data[(source, period, "column", "mean")].append(ca_keys_mean)
+            recorded_data[(source, period, "exhaustive", "mean")].append(ea_keys_mean)
+            recorded_data[(source, period, "column", "frac")].append(ca_recovery_frac)
+            recorded_data[(source, period, "exhaustive", "frac")].append(ea_recovery_frac)
                 # save seed, key count, recovery fraction, etc. in some sort of data
+
+print(recorded_data)
 

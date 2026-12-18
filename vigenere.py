@@ -107,6 +107,7 @@ def encrypt_vigenere(plaintext, key):
         encrypted += number_to_letter(letter_to_number(p) + letter_to_number(key[index%len(key)]))
 
     print(f"Text encrypted with key {key}:\n{encrypted}")
+    return encrypted
  
 
 with open("text.txt", "r", encoding="utf-8") as file:
