@@ -7,6 +7,7 @@ from exhaustive_attack import exhaustive_attack
 import csv
 import secrets
 import random
+import math
 
 sources = ["U8", "U13", "U26"]
 sets = {}
@@ -85,6 +86,34 @@ for source in sources:
 
 print(recorded_data)
 
+def theory(S, m):
+    # H_L, R_L, H(K), and n0 for source S and period m
+    HL = math.log2(len(sets[S]))
+    RL = 1 - HL / math.log2(26)
+    HK = m * math.log2(26)
+    n0 = m / RL if RL > 1e-12 else None
+    return HL, RL, HK, n0
+
+def bound_spurious(S, m, n):
+    # Theorem 2.11 lower bound  26^m / 26^(n R_L) - 1
+    RL = theory(S, m)[1]
+    return max(0.0, 26 ** m / 26 ** (n * RL) - 1)
+
+def exact_spurious(S, m, n):
+    # Exact E[|K(y)|] - 1 for these sources
+    # Columns are independent
+    # E|K(y)| = prod_j sum_d (|S & (S-d)|/|S|)^(L_j), where L_j = length of column j
+    allowed = {ord(c) - 65 for c in sets[S]}
+    total = 1.0
+    for j in range(m):
+        L = len(range(j, n, m))
+        f = 0.0
+        for d in range(26):
+            r = sum(1 for x in allowed if (x + d) % 26 in allowed)
+            f += (r / len(allowed)) ** L
+        total *= f
+    return total - 1
+
 def write_csv(name, rows):
     with open(name, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -92,3 +121,14 @@ def write_csv(name, rows):
         w.writerows(rows)
 
 write_csv("results_raw.csv", raw_rows)
+
+summary = []
+for source in sources:
+    for period in KEY_PERIODS:
+        for n in PREFIXES:
+            summary.append(dict(source=source, m=period, n=n, trials=TRIALS,
+                                mean_spurious=recorded_data[(source, period, "column", "mean")][PREFIXES.index(n)],
+                                unique_fraction=recorded_data[(source, period, "column", "frac")][PREFIXES.index(n)],
+                                exact_expected=exact_spurious(source, period, n),
+                                bound=bound_spurious(source, period, n)))
+write_csv("results_summary.csv", summary)
