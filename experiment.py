@@ -25,6 +25,23 @@ master = random.Random(MASTER_SEED)
 def new_seed():
     return secrets.randbits(64) if MASTER_SEED is None else master.getrandbits(64)
 
+# helpers for small algorithm comparison and Q1 example
+def column_result(ciphertext, m, S):
+    r = column_attack(ciphertext, m, S)
+    if isinstance(r, str):
+        return 1, r.upper()
+    return r, None
+
+def compatible_keys(ciphertext, m, S):
+    # Q1 example list every compatible keyword by brute force
+    keys = []
+    for letters in itertools.product(sets["U26"], repeat=m):
+        kw = "".join(letters)
+        if all(ch in S for ch in decrypt_vigenere(ciphertext, kw)):
+            keys.append(kw)
+    return keys
+
+# where we store data
 recorded_data = dict()
 raw_rows = []
 
@@ -190,3 +207,57 @@ for fig_name, key, ylabel, logy in [
     fig.tight_layout()
     fig.savefig(fig_name, dpi=300)
     plt.close(fig)
+
+# Small algorithm comparison
+# Ten fresh U13 trials per period at n = 24                                            
+TIMING_TRIALS = 10
+TIMING_LENGTH = 24
+TIMING_REPS = 20
+S = sets["U13"]
+timing_rows = []
+for period in KEY_PERIODS:
+    t_exh, t_col = [], []
+    for i in range(TIMING_TRIALS):
+        plaintext = generate_message("U13", TIMING_LENGTH, new_seed())    # not timed
+        key = generate_message("U26", period, new_seed())                 # not timed
+        ct = encrypt_vigenere(plaintext, key)                             # not timed
+
+        t0 = time.perf_counter()
+        for _ in range(TIMING_REPS):
+            res_e = exhaustive_attack(ct, period, S)
+        t_exh.append((time.perf_counter() - t0) / TIMING_REPS)
+
+        t0 = time.perf_counter()
+        for _ in range(TIMING_REPS):
+            res_c = column_attack(ct, period, S)
+        t_col.append((time.perf_counter() - t0) / TIMING_REPS)
+
+        assert res_e == column_result(ct, period, S), (res_e, res_c) # same count / key
+    timing_rows.append(dict(m=period, keywords=26 ** period, shifts=26 * period,
+                            exhaustive_ms=1000 * sum(t_exh) / len(t_exh),
+                            column_ms=1000 * sum(t_col) / len(t_col),
+                            speedup=sum(t_exh) / sum(t_col)))
+write_csv("timing.csv", timing_rows)
+print("\n Timing (U13, n=24, 10 trials)")
+for r in timing_rows:
+    print(r)
+
+# Q1 Example with U8, m = 2, seed 4, >= 2 compatible keywords at n = 6
+ex_seed, ex_m, ex_S = 4, 2, sets["U8"]
+ex_key = generate_message("U26", ex_m, ex_seed + 10 ** 6)
+ex_plain = generate_message("U8", 24, ex_seed)
+ex_ct = encrypt_vigenere(ex_plain, ex_key)
+lines = [f"source=U8 m={ex_m} true key={ex_key} seed={ex_seed} key_seed={ex_seed + 10 ** 6}",
+         f"plaintext  = {ex_plain}", f"ciphertext = {ex_ct}"]
+for n in (4, 6, 8, 12, 24):
+    count, found = column_result(ex_ct[:n], ex_m, ex_S)
+    lines.append(f"n={n:2d}  ciphertext {ex_ct[:n]:<24s} |K(y)|={count}" +
+                 (f"  unique key={found}" if found else ""))
+    if count <= 2: # we are only allowed to keep up to two keys for this example
+        for k in compatible_keys(ex_ct[:n], ex_m, ex_S):
+            lines.append(f"        key {k}: {decrypt_vigenere(ex_ct[:n], k)}"
+                         + ("   <- true key" if k == ex_key else ""))
+with open("q1_example.txt", "w") as f:
+    f.write("\n".join(lines) + "\n")
+print("\n== Q1 example ==")
+print("\n".join(lines))
