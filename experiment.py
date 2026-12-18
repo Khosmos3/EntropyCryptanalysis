@@ -4,6 +4,7 @@ from vigenere import encrypt_vigenere, decrypt_vigenere
 from column_attack import column_attack
 from exhaustive_attack import exhaustive_attack
 
+import csv
 import secrets
 import random
 
@@ -84,3 +85,10 @@ for source in sources:
 
 print(recorded_data)
 
+def write_csv(name, rows):
+    with open(name, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+write_csv("results_raw.csv", raw_rows)
