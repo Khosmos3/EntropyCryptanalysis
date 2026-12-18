@@ -43,25 +43,27 @@ for source in sources:
             ea_unique_count = 0
 
             for i in range(TRIALS):
+                print(i)
                 seed = new_seed()
                 key_seed = new_seed()
                 plaintext  = generate_message(source, MESSAGE_LENGTH, seed)
                 key = generate_message("U26", period, key_seed)
                 ciphertext = encrypt_vigenere(plaintext, key)
                 S = sets[source]
-
+                print("a")
                 # attack each prefix here
                 ca_spur_keys = column_attack(ciphertext, prefix_length, S)
                 if isinstance(ca_spur_keys, str):
                     ca_spur_keys = 1
                     ca_unique_count += 1
                 ca_keys_total += ca_spur_keys
-
+                print("b")
                 ea_spur_keys = exhaustive_attack(ciphertext, prefix_length, S)
                 if isinstance(ea_spur_keys, str):
                     ea_spur_keys = 1
                     ea_unique_count += 1
                 ea_keys_total += ea_spur_keys
+                print("c")
             
             ca_keys_mean = ca_keys_total / TRIALS
             ea_keys_mean = ea_keys_total / TRIALS
