@@ -32,4 +32,4 @@ decrypt = decrypt_vigenere
 if __name__ == "__main__":
     assert encrypt("ACFH", "DE") == "DGIL"
     assert decrypt("DGIL", "DE") == "ACFH"
-    print("vigenere.py self-test passed")
+    print("self-test passed")
