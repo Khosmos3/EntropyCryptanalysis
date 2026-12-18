@@ -8,6 +8,8 @@ import csv
 import secrets
 import random
 import math
+import time
+import itertools
 
 sources = ["U8", "U13", "U26"]
 sets = {}
