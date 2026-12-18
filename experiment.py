@@ -1,6 +1,6 @@
 # hi jolin, working on plotting the graphs rn. feel free to review the code -hgary
 from message_generator import generate_message
-from vigenere import encrypt_vigenere, decrypt_vigenere
+from vigenere_cipher import encrypt_vigenere, decrypt_vigenere
 from column_attack import column_attack
 from exhaustive_attack import exhaustive_attack
 
@@ -23,7 +23,7 @@ PREFIXES = [3, 6, 12, 24, 48, 96]
 MASTER_SEED = 418 # 418 because its our course code but it can be anything
 master = random.Random(MASTER_SEED)
 def new_seed():
-    return secrets.randbits(64) # if MASTER_SEED is None else master.getrandbits(64)
+    return secrets.randbits(64) if MASTER_SEED is None else master.getrandbits(64)
 
 recorded_data = dict()
 raw_rows = []
@@ -55,14 +55,14 @@ for source in sources:
             
             for (i, seed, key_seed, key, ciphertext) in trials:
                 # attack each prefix here
-                ca_spur_keys = column_attack(ciphertext, prefix_length, S)
+                ca_spur_keys = column_attack(ciphertext[:prefix_length], period, S)
                 if isinstance(ca_spur_keys, str):
                     assert ca_spur_keys.upper() == key # a unique key must be the true key
                     ca_spur_keys = 1
                     ca_unique_count += 1
                 ca_keys_total += ca_spur_keys
 
-                ea_spur_keys, ea_key = exhaustive_attack(ciphertext, prefix_length, S)
+                ea_spur_keys, ea_key = exhaustive_attack(ciphertext[:prefix_length], period, S)
                 if ea_key is not None:
                     assert ea_key == key
                     ea_spur_keys = 1
@@ -132,3 +132,61 @@ for source in sources:
                                 exact_expected=exact_spurious(source, period, n),
                                 bound=bound_spurious(source, period, n)))
 write_csv("results_summary.csv", summary)
+
+theory_rows = []
+for source in sources:
+    for period in KEY_PERIODS:
+        HL, RL, HK, n0 = theory(source, period)
+        theory_rows.append(dict(source=source, size=len(sets[source]), m=period, HL=round(HL, 4),
+                                RL=round(RL, 4), HK=round(HK, 4),
+                                n0="none" if n0 is None else round(n0, 2)))
+write_csv("theory.csv", theory_rows)
+
+print("== Theory ==")
+for r in theory_rows:
+    print(r)
+print("\n== Main experiment (MASTER_SEED =", MASTER_SEED, ") ==")
+for r in summary:
+    print(f"{r['source']:>3} m={r['m']} n={r['n']:>2}  mean spurious={r['mean_spurious']:10.2f} "
+          f"(exact E={r['exact_expected']:10.2f}, bound={r['bound']:10.2f})  unique={r['unique_fraction']:.2f}")
+
+# make figures
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+colors = {"U8": "#257de0", "U13": "#f47230", "U26": "#00b894"}
+markers = {"U8": "o", "U13": "s", "U26": "^"}
+plt.rcParams.update({"font.family": "serif", "font.size": 9})
+
+for fig_name, key, ylabel, logy in [
+        ("fig1_spurious.png", "mean_spurious", "1 + mean spurious-key count (log scale)", True),
+        ("fig2_unique.png", "unique_fraction", "Unique-recovery fraction", False)]:
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    for ax, period in zip(axes, KEY_PERIODS):
+        for source in sources:
+            rows = [r for r in summary if r["source"] == source and r["m"] == period]
+            x = [r["n"] for r in rows]
+            y = [(1 + r[key]) if logy else r[key] for r in rows]
+            ax.plot(x, y, marker=markers[source], color=colors[source], lw=1.6, ms=5, label=source)
+            if logy and source != "U26":  # Theorem 2.11 lower bound, dotted
+                ax.plot(x, [1 + r["bound"] for r in rows], ls=":", color=colors[source], lw=1.2)
+            if not logy: # unicity-distance reference
+                n0 = theory(source, period)[3]
+                if n0:
+                    ax.axvline(n0, ls=":", color=colors[source], lw=1.0)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(PREFIXES)
+        ax.set_xticklabels(PREFIXES)
+        if logy:
+            ax.set_yscale("log")
+        ax.set_xlabel("Ciphertext length n (letters)")
+        ax.set_title(f"Key period m = {period}")
+        ax.grid(alpha=0.25, lw=0.5)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+    axes[0].set_ylabel(ylabel)
+    axes[1 if logy else 0].legend(frameon=False, title="Source", loc="center right")
+    fig.tight_layout()
+    fig.savefig(fig_name, dpi=300)
+    plt.close(fig)
