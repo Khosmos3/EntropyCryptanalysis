@@ -261,5 +261,5 @@ for n in (4, 6, 8, 12, 24):
                          + ("   <- true key" if k == ex_key else ""))
 with open("q1_example.txt", "w") as f:
     f.write("\n".join(lines) + "\n")
-print("\n== Q1 example ==")
+print("\n Q1 example")
 print("\n".join(lines))
