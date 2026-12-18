@@ -1,3 +1,4 @@
+# hi jolin, working on plotting the graphs rn. feel free to review the code -hgary
 from message_generator import generate_message
 from vigenere import encrypt_vigenere
 from column_attack import column_attack
