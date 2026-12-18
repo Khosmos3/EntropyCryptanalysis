@@ -29,7 +29,10 @@ def column_attack(ciphertext, m, S):
 
     total_keys = 1
     for i in range(m):
-       total_keys *= len(keymap[i])
+        if keymap is None:
+	        total_keys = 0
+        else:
+            total_keys *= len(keymap[i])
 
     # if there is only one key possible, returns the true key. Otherwise...
     if total_keys == 1:
@@ -40,7 +43,3 @@ def column_attack(ciphertext, m, S):
     else:
         # returns candidate count
         return total_keys
-
-print("hi")
-print(shift("tawwmupa", 14))
-print(column_attack("bbccdd", 2, "abc"))
