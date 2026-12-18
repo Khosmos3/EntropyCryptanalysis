@@ -142,10 +142,10 @@ for source in sources:
                                 n0="none" if n0 is None else round(n0, 2)))
 write_csv("theory.csv", theory_rows)
 
-print("== Theory ==")
+print("Theory")
 for r in theory_rows:
     print(r)
-print("\n== Main experiment (MASTER_SEED =", MASTER_SEED, ") ==")
+print("\n Main experiment (MASTER_SEED =", MASTER_SEED, ")")
 for r in summary:
     print(f"{r['source']:>3} m={r['m']} n={r['n']:>2}  mean spurious={r['mean_spurious']:10.2f} "
           f"(exact E={r['exact_expected']:10.2f}, bound={r['bound']:10.2f})  unique={r['unique_fraction']:.2f}")
