@@ -15,8 +15,9 @@ for source in sources:
     for period in KEY_PERIODS:
         for i in range(TRIALS):
             seed = secrets.randbits(64)
+            key_seed = secrets.randbits(64)
             plaintext  = generate_message(source, MESSAGE_LENGTH, seed)
-            key = generate_message(source, period, seed)
+            key = generate_message("U26", period, key_seed)
             ciphertext = encrypt_vigenere(plaintext, key)
 
             # attack each prefix here
