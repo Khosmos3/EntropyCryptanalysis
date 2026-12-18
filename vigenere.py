@@ -114,6 +114,6 @@ with open("text.txt", "r", encoding="utf-8") as file:
 
 # decrypt_vigenere_with_key(content, "BALLS")
 
-decrypt_vigenere(content)
+# decrypt_vigenere(content)
 
 # encrypt_vigenere("HELLOTHISFUNCTIONWORKSYAY", "LOL")
