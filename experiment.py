@@ -5,6 +5,7 @@ from column_attack import column_attack
 from exhaustive_attack import exhaustive_attack
 
 import secrets
+import random
 
 sources = ["U8", "U13", "U26"]
 sets = {}
@@ -15,6 +16,14 @@ TRIALS = 50
 MESSAGE_LENGTH = 96
 KEY_PERIODS = [2, 3]
 PREFIXES = [3, 6, 12, 24, 48, 96]
+
+# Set a master seed to make runs reproducible
+MASTER_SEED = 418
+master = random.random.Random(MASTER_SEED)
+def new_seed():
+    return secrets.randbits(64) if
+MASTER_SEED is None else
+master.getgrandbits(64)
 
 recorded_data = dict()
 
@@ -32,8 +41,8 @@ for source in sources:
             ea_unique_count = 0
 
             for i in range(TRIALS):
-                seed = secrets.randbits(64)
-                key_seed = secrets.randbits(64)
+                seed = new_seed()
+                key_seed = new_seed()
                 plaintext  = generate_message(source, MESSAGE_LENGTH, seed)
                 key = generate_message("U26", period, key_seed)
                 ciphertext = encrypt_vigenere(plaintext, key)
